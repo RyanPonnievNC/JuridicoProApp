@@ -57,6 +57,19 @@ const TITULOS_DOS_PAPEIS: Record<PapelPessoa, [string, string]> = {
   citado: ['Citado', 'Citados']
 };
 
+// Ordem em que os blocos de papéis aparecem na tela.
+const ORDEM_DOS_PAPEIS: PapelPessoa[] = ['autor', 'reu', 'testemunha', 'citado'];
+
+// Separa uma lista de nomes em blocos por papel (autores juntos, réus juntos...).
+function agruparPorPapel(lista: PessoaCitada[]): GrupoPessoas[] {
+  return ORDEM_DOS_PAPEIS
+    .map(papel => {
+      const pessoas = lista.filter(p => p.papel === papel);
+      return { papel, titulo: TITULOS_DOS_PAPEIS[papel][pessoas.length > 1 ? 1 : 0], pessoas };
+    })
+    .filter(grupo => grupo.pessoas.length > 0);
+}
+
 // Junta os nomes em texto: "Ana", "Ana e Bia", "Ana, Bia e Caio".
 function juntarNomes(nomes: string[]): string {
   return nomes.length > 1
@@ -109,11 +122,17 @@ export class ProcessosComponent implements OnInit {
   // Última sugestão da IA (null = nada para mostrar).
   sugestaoIa: SugestaoIa | null = null;
 
-  // Nomes de pessoas encontrados na descrição (nomes comuns e pessoas conhecidas).
+  // Nomes de pessoas encontrados na descrição (nomes comuns e pessoas conhecidas, sem empresas).
   pessoasCitadas: PessoaCitada[] = [];
 
   // As mesmas pessoas, separadas por papel (autores juntos, réus juntos...).
   gruposPessoas: GrupoPessoas[] = [];
+
+  // Empresas e marcas famosas encontradas na descrição (ficam num bloco separado das pessoas).
+  empresasCitadas: PessoaCitada[] = [];
+
+  // As mesmas empresas, separadas por papel.
+  gruposEmpresas: GrupoPessoas[] = [];
 
   // Áreas disponíveis (valor = o que a IA devolve, nome = o que aparece na tela).
   readonly areas = [
@@ -198,16 +217,14 @@ export class ProcessosComponent implements OnInit {
     this.form.controls.descricao.valueChanges
       .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
       .subscribe(texto => {
-        this.pessoasCitadas = identificarPessoas(texto);
+        const citados = identificarPessoas(texto);
 
-        const ordem: PapelPessoa[] = ['autor', 'reu', 'testemunha', 'citado'];
+        // Pessoas de um lado, empresas do outro.
+        this.pessoasCitadas = citados.filter(p => p.tipo !== 'empresa');
+        this.empresasCitadas = citados.filter(p => p.tipo === 'empresa');
 
-        this.gruposPessoas = ordem
-          .map(papel => {
-            const pessoas = this.pessoasCitadas.filter(p => p.papel === papel);
-            return { papel, titulo: TITULOS_DOS_PAPEIS[papel][pessoas.length > 1 ? 1 : 0], pessoas };
-          })
-          .filter(grupo => grupo.pessoas.length > 0);
+        this.gruposPessoas = agruparPorPapel(this.pessoasCitadas);
+        this.gruposEmpresas = agruparPorPapel(this.empresasCitadas);
       });
 
     // Pede sugestão de área à IA enquanto a descrição é digitada.

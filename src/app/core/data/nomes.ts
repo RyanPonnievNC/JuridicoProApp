@@ -1,15 +1,21 @@
 // Listas usadas para reconhecer nomes de pessoas na descrição do processo.
 // Para ensinar um nome novo à IA, basta acrescentar na lista certa (sem acentos e em minúsculas).
 
+import { EMPRESAS_FAMOSAS } from './empresas';
 import { PESSOAS_EXTRAS, PRIMEIROS_NOMES_EXTRAS, SOBRENOMES_EXTRAS } from './nomes-extras';
 
-export type TipoPessoa = 'comum' | 'publica';
+// "empresa" = empresas e marcas famosas (ver empresas.ts).
+export type TipoPessoa = 'comum' | 'publica' | 'empresa';
 
 // Pessoas conhecidas. "apelidos" são as formas pelas quais a pessoa pode ser escrita.
 // A busca perdoa pequenos erros de digitação (ex.: "elon musck", "junstin bieber").
+// Para empresas (tipo 'empresa'), a busca é exata (sem perdoar erro de digitação) e
+// "exigeMaiuscula" faz o nome só valer quando escrito com letra maiúscula.
 export interface PessoaPublica {
   nome: string;
   apelidos: string[];
+  tipo?: 'publica' | 'empresa';
+  exigeMaiuscula?: boolean;
 }
 
 export const PESSOAS_PUBLICAS: PessoaPublica[] = [
@@ -66,5 +72,6 @@ export const NOMES_AMBIGUOS = new Set(['rosa', 'vitoria', 'gloria', 'esperanca',
 
 // --- Nomes extras (ver nomes-extras.ts) ---
 PESSOAS_PUBLICAS.push(...PESSOAS_EXTRAS);
+PESSOAS_PUBLICAS.push(...EMPRESAS_FAMOSAS.map(e => ({ ...e, tipo: 'empresa' as const })));
 PRIMEIROS_NOMES_EXTRAS.split(' ').forEach(n => PRIMEIROS_NOMES.add(n));
 SOBRENOMES_EXTRAS.split(' ').forEach(n => SOBRENOMES.add(n));

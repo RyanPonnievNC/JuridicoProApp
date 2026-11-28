@@ -1,4 +1,5 @@
-// Procura nomes de pessoas em um texto (primeiros nomes comuns e pessoas conhecidas).
+// Procura nomes de pessoas e de empresas famosas em um texto (primeiros nomes comuns,
+// pessoas conhecidas e marcas).
 // Também tenta descobrir o papel de cada um (autor, réu, testemunha) pelas palavras ao redor.
 // Não usa internet: só reconhece o que está nas listas de data/nomes.ts.
 
@@ -296,7 +297,7 @@ export function identificarPessoas(texto: string): PessoaCitada[] {
 
   const encontradas: { inicio: number; fim: number; pessoa: PessoaCitada }[] = [];
 
-  // 1) Pessoas conhecidas (aceita erros de digitação)
+  // 1) Pessoas conhecidas (aceita erros de digitação) e empresas famosas (nome exato)
   for (const figura of PESSOAS_PUBLICAS) {
     const apelidos = [...figura.apelidos].sort(
       (a, b) => b.split(' ').length - a.split(' ').length
@@ -312,12 +313,24 @@ export function identificarPessoas(texto: string): PessoaCitada[] {
           continue;
         }
 
-        if (trecho.every((p, k) => parecido(p.limpa, alvo[k]))) {
+        // Empresas: só nome exato ("natural" não pode virar "Natura") e, nas marcas que
+        // também são palavras comuns, só com letra maiúscula.
+        const ehEmpresa = figura.tipo === 'empresa';
+
+        if (ehEmpresa && figura.exigeMaiuscula && !iniciaComMaiuscula(trecho[0].original)) {
+          continue;
+        }
+
+        const confere = ehEmpresa
+          ? trecho.every((p, k) => p.limpa === alvo[k])
+          : trecho.every((p, k) => parecido(p.limpa, alvo[k]));
+
+        if (confere) {
           trecho.forEach(p => (p.usada = true));
           encontradas.push({
             inicio: i,
             fim: i + alvo.length - 1,
-            pessoa: { nome: figura.nome, tipo: 'publica', papel: 'citado' }
+            pessoa: { nome: figura.nome, tipo: ehEmpresa ? 'empresa' : 'publica', papel: 'citado' }
           });
         }
       }

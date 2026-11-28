@@ -126,7 +126,7 @@
             </button>
           </ng-container>
           <ng-template #semSugestao>
-            {{ pessoasCitadas.length > 0
+            {{ pessoasCitadas.length + empresasCitadas.length > 0
               ? 'A IA reconheceu o nome, mas precisa de mais detalhes sobre o assunto para sugerir a área.'
               : 'A IA ainda não tem certeza da área.' }}
           </ng-template>
@@ -155,6 +155,21 @@
             >
               Usar como cliente
             </button>
+          </div>
+        </div>
+
+        <!-- Empresas e marcas famosas encontradas na descrição (bloco separado das pessoas) -->
+        <div class="pessoas-citadas empresas-citadas" *ngIf="gruposEmpresas.length > 0">
+          <p class="pessoas-citadas__titulo">Empresas citadas</p>
+
+          <div class="pessoas-citadas__grupo" *ngFor="let grupo of gruposEmpresas">
+            <span class="pessoas-citadas__papel">{{ grupo.titulo }}:</span>
+
+            <span class="pessoas-citadas__nomes">
+              <ng-container *ngFor="let empresa of grupo.pessoas; let ultimo = last">
+                <strong>{{ empresa.nome }}</strong><ng-container *ngIf="!ultimo">, </ng-container>
+              </ng-container>
+            </span>
           </div>
         </div>
       </div>
