@@ -32,7 +32,6 @@ Entre primeiro na pasta do projeto. O `iniciar.cmd` só é encontrado de dentro 
 | Terminal | Comando |
 |---|---|
 | PowerShell | `.\iniciar.cmd` |
-| CMD (Prompt de Comando) | `iniciar` |
 | Qualquer terminal, inclusive o do VS Code | `npm start` |
 
 Exemplo no PowerShell:
