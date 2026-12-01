@@ -1,4 +1,4 @@
-# Jurídico Pro App
+# JuridicoProApp
 
 Sistema de gestão de processos jurídicos feito em Angular, com uma IA em C++ que sugere a área do processo (trabalhista, cível, família, criminal ou tributário) enquanto você digita a descrição.
 
@@ -38,16 +38,16 @@ Entre primeiro na pasta do projeto. O `iniciar.cmd` só é encontrado de dentro 
 Exemplo no PowerShell:
 
 ```powershell
-cd C:\caminho\da\pasta\teste-admi-o-incaas
+cd C:\caminho\da\pasta\JuridicoProApp
 .\iniciar.cmd
 ```
 
 **Atenção no PowerShell:** digitar só `iniciar.cmd` dá o erro `O termo "iniciar.cmd" não é reconhecido`. O PowerShell não executa arquivos da pasta atual sem o `.\` na frente. Se o erro aparecer, confira duas coisas:
 
-1. Você está dentro da pasta do projeto? (O caminho no início da linha deve terminar em `teste-admi-o-incaas`.)
+1. Você está dentro da pasta do projeto? (O caminho no início da linha deve terminar em `JuridicoProApp`.)
 2. Você digitou o `.\` antes do nome?
 
-Se o nome da pasta extraída for outro (por exemplo `teste-admi-o-incaas-main`), use o nome que estiver no seu computador.
+Se o nome da pasta extraída for outro (por exemplo `JuridicoProApp-main`), use o nome que estiver no seu computador.
 
 ## Se o Windows bloquear
 

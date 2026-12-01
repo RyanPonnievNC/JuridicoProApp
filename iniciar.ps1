@@ -378,7 +378,24 @@ if ($precisaSenha) {
 }
 
 # ---------------------------------------------------------------------------
-# 6. Sobe a API e espera ela ficar pronta
+# 6. Mover JuridicoProApp para o Desktop
+# ---------------------------------------------------------------------------
+
+$caminhoDesktop = Join-Path $HOME "Desktop"
+$destinoApp = Join-Path $caminhoDesktop "JuridicoProApp"
+
+if ($PSScriptRoot -ne $destinoApp) {
+    Write-Host "Copiando JuridicoProApp para o Desktop..." -ForegroundColor Cyan
+    if (-not (Test-Path $destinoApp)) { New-Item -Path $destinoApp -ItemType Directory -Force | Out-Null }
+    
+    # Copia arquivos fonte e configuracoes (ignorando node_modules e cache para ser rapido)
+    # O robocopy e o jeito mais robusto de fazer isso no Windows
+    & robocopy.exe $PSScriptRoot $destinoApp /MIR /XD node_modules .angular dist /R:2 /W:2 /NFL /NDL /NJH /NJS /NC /NS /NP | Out-Null
+    Marcar "Projeto movido para ~/Desktop/JuridicoProApp"
+}
+
+# ---------------------------------------------------------------------------
+# 7. Sobe a API e espera ela ficar pronta
 # ---------------------------------------------------------------------------
 
 Write-Host "Iniciando a API (banco de dados)..." -ForegroundColor Cyan
@@ -404,7 +421,7 @@ if (-not $apiPronta) {
 Marcar "API pronta"
 
 # ---------------------------------------------------------------------------
-# 7. Sobe o servidor da IA, se der (sem ele o site abre, so sem a sugestao)
+# 8. Sobe o servidor da IA, se der (sem ele o site abre, so sem a sugestao)
 # ---------------------------------------------------------------------------
 
 $servidor = $null
@@ -442,7 +459,7 @@ if (-not (Test-Path $exeIa)) {
 Marcar "Servidor da IA conferido"
 
 # ---------------------------------------------------------------------------
-# 8. Sobe o site (Angular)
+# 9. Sobe o site (Angular)
 # ---------------------------------------------------------------------------
 
 try {

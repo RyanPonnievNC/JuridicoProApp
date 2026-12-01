@@ -59,6 +59,12 @@ export class PerfilComponent implements OnInit {
   // Controla se a senha da edição aparece ou fica escondida
   mostrarSenhaEdicao = false;
 
+  // Limite estrito de tamanho de arquivo (2 MB)
+  private readonly MAX_FILE_SIZE = 2 * 1024 * 1024;
+
+  // Tipos de arquivo permitidos (apenas imagens comuns)
+  private readonly ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
   // Injeta Router e AuthService
   constructor(
     private router: Router,
@@ -110,7 +116,7 @@ export class PerfilComponent implements OnInit {
     this.mostrarSenhaEdicao = !this.mostrarSenhaEdicao;
   }
 
-  // Seleciona foto na edição
+  // Seleciona foto na edição com validação estrita
   selecionarFotoEdicao(event: Event) {
     const input = event.target as HTMLInputElement;
 
@@ -120,8 +126,15 @@ export class PerfilComponent implements OnInit {
 
     const arquivo = input.files[0];
 
-    if (!arquivo.type.startsWith('image/')) {
-      this.mensagemErro = 'Selecione apenas arquivos de imagem.';
+    // Validação estrita de tipo de arquivo (MIME Type)
+    if (!this.ALLOWED_TYPES.includes(arquivo.type)) {
+      this.mensagemErro = 'Tipo de arquivo não permitido. Selecione apenas imagens JPG, PNG ou WEBP.';
+      return;
+    }
+
+    // Limite estrito de tamanho do arquivo
+    if (arquivo.size > this.MAX_FILE_SIZE) {
+      this.mensagemErro = 'O arquivo é muito grande. O limite máximo é de 2 MB.';
       return;
     }
 
@@ -134,8 +147,12 @@ export class PerfilComponent implements OnInit {
           this.mensagemErro = '';
         })
         .catch(() => {
-          this.mensagemErro = 'Não foi possível ler essa imagem.';
+          this.mensagemErro = 'Não foi possível processar essa imagem.';
         });
+    };
+
+    leitor.onerror = () => {
+      this.mensagemErro = 'Erro ao ler o arquivo de imagem.';
     };
 
     leitor.readAsDataURL(arquivo);
