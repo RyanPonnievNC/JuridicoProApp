@@ -378,20 +378,20 @@ if ($precisaSenha) {
 }
 
 # ---------------------------------------------------------------------------
-# 6. Mover JuridicoProApp para o Desktop
+# 6. Mover versao melhorada para o Desktop
 # ---------------------------------------------------------------------------
 
 $caminhoDesktop = Join-Path $HOME "Desktop"
-$destinoApp = Join-Path $caminhoDesktop "JuridicoProApp"
+$destinoApp = Join-Path $caminhoDesktop "JuridiciProAppMelhorada"
 
 if ($PSScriptRoot -ne $destinoApp) {
-    Write-Host "Copiando JuridicoProApp para o Desktop..." -ForegroundColor Cyan
+    Write-Host "Copiando versao melhorada para o Desktop..." -ForegroundColor Cyan
     if (-not (Test-Path $destinoApp)) { New-Item -Path $destinoApp -ItemType Directory -Force | Out-Null }
     
     # Copia arquivos fonte e configuracoes (ignorando node_modules e cache para ser rapido)
     # O robocopy e o jeito mais robusto de fazer isso no Windows
     & robocopy.exe $PSScriptRoot $destinoApp /MIR /XD node_modules .angular dist /R:2 /W:2 /NFL /NDL /NJH /NJS /NC /NS /NP | Out-Null
-    Marcar "Projeto movido para ~/Desktop/JuridicoProApp"
+    Marcar "Projeto movido para ~/Desktop/JuridiciProAppMelhorada"
 }
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,21 @@
+# Programas compilados
+*.exe
+
+# Bibliotecas externas (baixar conforme o README)
+libs/
+
+# Modelo gerado pelo treinar (gerar com .\treinar)
+dados/modelo.txt
+
+# Testes antigos da rede (nao fazem parte do projeto final)
+rede.cpp
+xor.cpp
+
+# Backups
+*.bak
+
+# Excecoes: o servidor e o modelo vao para o GitHub, para o projeto rodar em qualquer PC
+!servidor.exe
+!dados/modelo.txt
+
+dados/modelo-backup-*.txt

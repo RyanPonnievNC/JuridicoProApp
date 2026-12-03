@@ -1,0 +1,95 @@
+/* Clientes: o visual de campos, botões e tabelas vem do styles.scss */
+
+.clientes {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Título à esquerda e total à direita, alinhados pela base */
+.clientes__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.clientes__title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.clientes__subtitle {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+}
+
+.clientes-total-card {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.7rem 1.2rem;
+  border-radius: var(--radius);
+  background: var(--navy);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.clientes-total-card__value {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--gold);
+}
+
+.clientes-total-card__label {
+  font-size: 0.92rem;
+}
+
+.clientes-panel {
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.clientes-panel__title {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* Campo de busca e botão na mesma linha, com a mesma altura */
+.clientes-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 1rem;
+}
+
+.clientes-detail-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.clientes-detail-header .clientes-panel__title {
+  margin-bottom: 0;
+}
+
+@media (max-width: 560px) {
+  .clientes__title {
+    font-size: 1.65rem;
+  }
+
+  .clientes-search {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

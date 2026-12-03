@@ -1,0 +1,566 @@
+<!-- Container principal da tela de processos -->
+<section class="processos">
+
+  <!-- Título principal da página -->
+  <h1 class="processos__title">
+    Gestão de Processos
+  </h1>
+
+  <!-- Aviso exibido para visitante -->
+  <div
+    class="processos-panel processos-panel--aviso"
+    *ngIf="usuarioVisitante()"
+  >
+    <h2 class="processos-panel__title">
+      Modo visitante
+    </h2>
+
+    <p>
+      Você pode visualizar e filtrar os processos, mas não pode criar, editar ou excluir registros.
+    </p>
+  </div>
+
+  <!-- Mensagem temporária de permissão -->
+  <div
+    class="processos-panel processos-panel--aviso"
+    *ngIf="mensagemPermissao"
+  >
+    <p>
+      {{ mensagemPermissao }}
+    </p>
+  </div>
+
+  <!-- Formulário de cadastro e edição visível apenas para administrador -->
+  <form
+    class="processos-form"
+    [formGroup]="form"
+    (ngSubmit)="salvar()"
+    *ngIf="podeAlterarProcessos()"
+  >
+    <!-- Título do formulário -->
+    <h2 class="processos-form__title">
+      {{ editandoId !== null ? 'Editar Processo' : 'Processo Cadastral' }}
+    </h2>
+
+    <!-- Grade dos campos -->
+    <div class="processos-form__grid">
+
+      <!-- Campo número -->
+      <div class="form-field">
+        <label
+          class="form-field__label"
+          for="numero"
+        >
+          Número
+        </label>
+
+        <input
+          class="form-field__input"
+          id="numero"
+          type="text"
+          formControlName="numero"
+          placeholder="Ex.: 0001-2026"
+        />
+
+        <p
+          class="form-field__error"
+          *ngIf="form.controls.numero.invalid && form.controls.numero.touched"
+        >
+          O número do processo é obrigatório.
+        </p>
+      </div>
+
+      <!-- Campo cliente -->
+      <div class="form-field">
+        <label
+          class="form-field__label"
+          for="cliente"
+        >
+          Cliente
+        </label>
+
+        <input
+          class="form-field__input"
+          id="cliente"
+          type="text"
+          formControlName="cliente"
+          placeholder="Ex.: João Silva"
+        />
+
+        <p
+          class="form-field__error"
+          *ngIf="form.controls.cliente.invalid && form.controls.cliente.touched"
+        >
+          O nome do cliente é obrigatório.
+        </p>
+      </div>
+
+      <!-- Campo descrição -->
+      <div class="form-field">
+        <label
+          class="form-field__label"
+          for="descricao"
+        >
+          Descrição
+        </label>
+
+        <textarea
+          class="form-field__input form-field__textarea"
+          id="descricao"
+          formControlName="descricao"
+          placeholder="Descreva o processo"
+        ></textarea>
+
+        <!-- Sugestão de área feita pela IA -->
+        <p class="form-field__ia" *ngIf="sugestaoIa">
+          <ng-container *ngIf="sugestaoIa.area !== 'indefinido'; else semSugestao">
+            Sugestão da IA: <strong>{{ nomeArea(sugestaoIa.area) }}</strong>
+            ({{ sugestaoIa.confianca * 100 | number:'1.0-0' }}%)
+
+            <button
+              class="form-field__ia-button"
+              type="button"
+              (click)="aplicarSugestao()"
+            >
+              Usar sugestão
+            </button>
+          </ng-container>
+          <ng-template #semSugestao>
+            {{ pessoasCitadas.length + empresasCitadas.length > 0
+              ? 'A IA reconheceu o nome, mas precisa de mais detalhes sobre o assunto para sugerir a área.'
+              : 'A IA ainda não tem certeza da área.' }}
+          </ng-template>
+        </p>
+
+        <!-- Pessoas encontradas na descrição, juntas por papel -->
+        <div class="pessoas-citadas" *ngIf="gruposPessoas.length > 0">
+          <p class="pessoas-citadas__titulo">Pessoas citadas</p>
+
+          <div class="pessoas-citadas__grupo" *ngFor="let grupo of gruposPessoas">
+            <span class="pessoas-citadas__papel">{{ grupo.titulo }}:</span>
+
+            <span class="pessoas-citadas__nomes">
+              <ng-container *ngFor="let pessoa of grupo.pessoas; let ultimo = last">
+                <strong>{{ pessoa.nome }}</strong>
+                <span class="pessoas-citadas__tipo">
+                  ({{ pessoa.tipo === 'publica' ? 'pessoa pública' : 'nome comum' }})</span
+                ><ng-container *ngIf="!ultimo">, </ng-container>
+              </ng-container>
+            </span>
+
+            <button
+              class="form-field__ia-button"
+              type="button"
+              (click)="usarGrupoComoCliente(grupo)"
+            >
+              Usar como cliente
+            </button>
+          </div>
+        </div>
+
+        <!-- Empresas e marcas famosas encontradas na descrição (bloco separado das pessoas) -->
+        <div class="pessoas-citadas empresas-citadas" *ngIf="gruposEmpresas.length > 0">
+          <p class="pessoas-citadas__titulo">Empresas citadas</p>
+
+          <div class="pessoas-citadas__grupo" *ngFor="let grupo of gruposEmpresas">
+            <span class="pessoas-citadas__papel">{{ grupo.titulo }}:</span>
+
+            <span class="pessoas-citadas__nomes">
+              <ng-container *ngFor="let empresa of grupo.pessoas; let ultimo = last">
+                <strong>{{ empresa.nome }}</strong><ng-container *ngIf="!ultimo">, </ng-container>
+              </ng-container>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Campo área -->
+      <div class="form-field">
+        <label
+          class="form-field__label"
+          for="area"
+        >
+          Área
+        </label>
+
+        <select
+          class="form-field__input"
+          id="area"
+          formControlName="area"
+        >
+          <option value="">
+            Sem área
+          </option>
+
+          <option
+            *ngFor="let a of areas"
+            [value]="a.valor"
+          >
+            {{ a.nome }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Campo status -->
+      <div class="form-field">
+        <label
+          class="form-field__label"
+          for="status"
+        >
+          Status
+        </label>
+
+        <select
+          class="form-field__input"
+          id="status"
+          formControlName="status"
+        >
+          <option value="NENHUM">
+            Selecione um status
+          </option>
+
+          <option value="ATIVO">
+            ATIVO
+          </option>
+
+          <option value="FINALIZADO">
+            FINALIZADO
+          </option>
+
+          <option value="SUSPENSO">
+            SUSPENSO
+          </option>
+        </select>
+
+        <p
+          class="form-field__error"
+          *ngIf="form.controls.status.value === 'NENHUM' && form.controls.status.touched"
+        >
+          Selecione um status válido.
+        </p>
+      </div>
+    </div>
+
+    <!-- Botões do formulário -->
+    <div class="processos-form__actions">
+      <button
+        class="processos-form__submit-button"
+        type="submit"
+      >
+        {{ editandoId !== null ? 'Atualizar Processo' : 'Salvar Processo' }}
+      </button>
+
+      <button
+        class="processos-form__cancel-button"
+        type="button"
+        *ngIf="editandoId !== null"
+        (click)="cancelarEdicao()"
+      >
+        Cancelar
+      </button>
+    </div>
+  </form>
+
+  <!-- Painel de filtros -->
+  <section class="processos-panel">
+
+    <!-- Título dos filtros -->
+    <h2 class="processos-panel__title">
+      Filtros
+    </h2>
+
+    <!-- Área dos filtros -->
+    <div class="processos-filtros">
+
+      <!-- Filtro por cliente -->
+      <div class="form-field">
+        <label
+          class="form-field__label"
+          for="filtroCliente"
+        >
+          Filtrar por cliente
+        </label>
+
+        <input
+          class="form-field__input"
+          id="filtroCliente"
+          type="text"
+          placeholder="Digite o nome do cliente"
+          [(ngModel)]="filtroCliente"
+          (ngModelChange)="aplicarFiltros()"
+        />
+      </div>
+
+      <!-- Filtro por status -->
+      <div class="form-field">
+        <label
+          class="form-field__label"
+          for="filtroStatus"
+        >
+          Filtrar por status
+        </label>
+
+        <select
+          class="form-field__input"
+          id="filtroStatus"
+          [(ngModel)]="filtroStatus"
+          (ngModelChange)="aplicarFiltros()"
+        >
+          <option value="">
+            Todos
+          </option>
+
+          <option value="ATIVO">
+            ATIVO
+          </option>
+
+          <option value="FINALIZADO">
+            FINALIZADO
+          </option>
+
+          <option value="SUSPENSO">
+            SUSPENSO
+          </option>
+        </select>
+      </div>
+
+      <!-- Filtro por área -->
+      <div class="form-field">
+        <label
+          class="form-field__label"
+          for="filtroArea"
+        >
+          Filtrar por área
+        </label>
+
+        <select
+          class="form-field__input"
+          id="filtroArea"
+          [(ngModel)]="filtroArea"
+          (ngModelChange)="aplicarFiltros()"
+        >
+          <option value="">
+            Todas
+          </option>
+
+          <option
+            *ngFor="let a of areas"
+            [value]="a.valor"
+          >
+            {{ a.nome }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Botão limpar filtros -->
+      <div class="processos-filtros__button">
+        <button
+          class="processos-filtros__clear-button"
+          type="button"
+          (click)="limparFiltros()"
+        >
+          Limpar filtros
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Painel da lista -->
+  <section class="processos-panel">
+
+    <!-- Título da lista -->
+    <h2 class="processos-panel__title">
+      Lista de Processos
+    </h2>
+
+    <!-- Área responsiva da tabela -->
+    <div class="processos-table-wrapper">
+
+      <!-- Tabela normal, sem PrimeNG -->
+      <table class="processos-table">
+
+        <!-- Cabeçalho da tabela -->
+        <thead>
+          <tr>
+            <th>
+              Número
+            </th>
+
+            <th>
+              Cliente
+            </th>
+
+            <th>
+              Área
+            </th>
+
+            <th>
+              Status
+            </th>
+
+            <th>
+              Criação
+            </th>
+
+            <th class="processos-table__col-acoes" *ngIf="podeAlterarProcessos()">
+              Ações
+            </th>
+          </tr>
+        </thead>
+
+        <!-- Corpo da tabela -->
+        <tbody>
+
+          <!-- Linha de cada processo -->
+          <tr *ngFor="let p of processosFiltrados">
+            <td>
+              {{ p.numero }}
+            </td>
+
+            <td>
+              {{ p.cliente }}
+            </td>
+
+            <td>
+              {{ nomeArea(p.area) }}
+            </td>
+
+            <td>
+              <span
+                class="processos-status"
+                [class.processos-status--ativo]="p.status === 'ATIVO'"
+                [class.processos-status--finalizado]="p.status === 'FINALIZADO'"
+                [class.processos-status--suspenso]="p.status === 'SUSPENSO'"
+              >
+                {{ p.status }}
+              </span>
+            </td>
+
+            <td>
+              {{ p.dataCriacao | date:'dd/MM/yyyy HH:mm' }}
+            </td>
+
+            <td class="processos-table__col-acoes" *ngIf="podeAlterarProcessos()">
+              <div class="processos-table__actions">
+
+                <!-- Botão editar com símbolo de lápis -->
+                <button
+                  class="processos-table__action-button processos-table__action-button--edit"
+                  type="button"
+                  title="Editar processo"
+                  aria-label="Editar processo"
+                  (click)="editar(p)"
+                >
+                  <i class="pi pi-pencil" aria-hidden="true"></i>
+                </button>
+
+                <!-- Botão excluir com símbolo de lixeira -->
+                <button
+                  class="processos-table__action-button processos-table__action-button--delete"
+                  type="button"
+                  title="Excluir processo"
+                  aria-label="Excluir processo"
+                  (click)="abrirModalExclusao(p)"
+                >
+                  <i class="pi pi-trash" aria-hidden="true"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Mensagem quando não houver processos -->
+          <tr *ngIf="processosFiltrados.length === 0">
+            <td
+              class="processos-table__empty"
+              [attr.colspan]="podeAlterarProcessos() ? 6 : 5"
+            >
+              Nenhum processo encontrado.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Fundo escuro do modal de exclusão -->
+  <div
+    class="modal-exclusao"
+    *ngIf="modalExclusaoAberto"
+  >
+    <!-- Caixa principal do modal -->
+    <div class="modal-exclusao__card">
+
+      <!-- Cabeçalho do modal -->
+      <div class="modal-exclusao__header">
+
+        <!-- Título do modal -->
+        <h2 class="modal-exclusao__title">
+          Confirmar exclusão
+        </h2>
+
+        <!-- Botão fechar -->
+        <button
+          class="modal-exclusao__close"
+          type="button"
+          (click)="cancelarExclusao()"
+          aria-label="Fechar modal"
+        >
+          ×
+        </button>
+      </div>
+
+      <!-- Texto principal -->
+      <p class="modal-exclusao__text">
+        Tem certeza que deseja excluir este processo?
+      </p>
+
+      <!-- Informações do processo -->
+      <div
+        class="modal-exclusao__info"
+        *ngIf="processoSelecionadoParaExcluir"
+      >
+        <p>
+          <strong>Número:</strong>
+          {{ processoSelecionadoParaExcluir.numero }}
+        </p>
+
+        <p>
+          <strong>Cliente:</strong>
+          {{ processoSelecionadoParaExcluir.cliente }}
+        </p>
+
+        <p>
+          <strong>Status:</strong>
+          {{ processoSelecionadoParaExcluir.status }}
+        </p>
+      </div>
+
+      <!-- Aviso -->
+      <p class="modal-exclusao__warning">
+        Essa ação não poderá ser desfeita.
+      </p>
+
+      <!-- Botões do modal -->
+      <div class="modal-exclusao__actions">
+
+        <!-- Botão cancelar -->
+        <button
+          class="modal-exclusao__button modal-exclusao__button--cancel"
+          type="button"
+          (click)="cancelarExclusao()"
+        >
+          Cancelar
+        </button>
+
+        <!-- Botão confirmar exclusão -->
+        <button
+          class="modal-exclusao__button modal-exclusao__button--delete"
+          type="button"
+          (click)="confirmarExclusao()"
+        >
+          Excluir processo
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,172 @@
+<!-- Tela de clientes -->
+<div class="clientes">
+
+  <!-- Título e total de clientes -->
+  <header class="clientes__header">
+    <div>
+      <h1 class="clientes__title">Clientes</h1>
+      <p class="clientes__subtitle">Lista de clientes cadastrados e seus processos</p>
+    </div>
+
+    <div class="clientes-total-card">
+      <span class="clientes-total-card__value">{{ totalClientes }}</span>
+      <span class="clientes-total-card__label">
+        {{ totalClientes === 1 ? 'cliente cadastrado' : 'clientes cadastrados' }}
+      </span>
+    </div>
+  </header>
+
+  <!-- Busca -->
+  <section class="clientes-panel">
+    <h2 class="clientes-panel__title">Buscar cliente</h2>
+
+    <div class="clientes-search">
+      <div class="form-field">
+        <label class="form-field__label" for="buscaCliente">Nome do cliente</label>
+        <input
+          id="buscaCliente"
+          type="text"
+          [(ngModel)]="busca"
+          (input)="aplicarBusca()"
+          class="form-field__input"
+          placeholder="Digite o nome do cliente"
+        />
+      </div>
+
+      <button
+        type="button"
+        class="ui-btn ui-btn--ghost clientes-search__clear"
+        (click)="limparBusca()"
+      >
+        Limpar busca
+      </button>
+    </div>
+  </section>
+
+  <!-- Lista de clientes -->
+  <section class="clientes-panel">
+    <h2 class="clientes-panel__title">Lista de clientes</h2>
+
+    <div class="ui-table-wrap">
+      <table class="ui-table">
+        <thead>
+          <tr>
+            <th>Nome do cliente</th>
+            <th class="ui-col-acoes">Ações</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let cliente of clientesDaPagina">
+            <td>{{ cliente }}</td>
+            <td class="ui-col-acoes">
+              <button
+                type="button"
+                class="ui-btn ui-btn--ghost ui-btn--sm"
+                (click)="selecionarCliente(cliente)"
+              >
+                <i class="pi pi-search" aria-hidden="true"></i>
+                Ver processos
+              </button>
+            </td>
+          </tr>
+
+          <tr *ngIf="clientesFiltrados.length === 0">
+            <td class="ui-table__empty" colspan="2">Nenhum cliente encontrado.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ui-pager" *ngIf="clientesFiltrados.length > porPagina">
+      <span>Página {{ paginaClientes }} de {{ totalPaginasClientes }}</span>
+
+      <div class="ui-pager__buttons">
+        <button
+          type="button"
+          class="ui-btn ui-btn--ghost ui-btn--sm"
+          [disabled]="paginaClientes <= 1"
+          (click)="mudarPaginaClientes(-1)"
+        >
+          Anterior
+        </button>
+        <button
+          type="button"
+          class="ui-btn ui-btn--ghost ui-btn--sm"
+          [disabled]="paginaClientes >= totalPaginasClientes"
+          (click)="mudarPaginaClientes(1)"
+        >
+          Próxima
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Processos do cliente selecionado -->
+  <section class="clientes-panel" *ngIf="clienteSelecionado">
+    <div class="clientes-detail-header">
+      <div>
+        <h2 class="clientes-panel__title">Processos de {{ clienteSelecionado }}</h2>
+        <p class="clientes__subtitle">
+          Total de processos: {{ processosDoCliente.length }}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="ui-btn ui-btn--ghost ui-btn--sm"
+        (click)="fecharDetalhes()"
+      >
+        Fechar
+      </button>
+    </div>
+
+    <div class="ui-table-wrap">
+      <table class="ui-table">
+        <thead>
+          <tr>
+            <th>Número</th>
+            <th>Descrição</th>
+            <th>Status</th>
+            <th>Criação</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let p of processosDaPagina">
+            <td>{{ p.numero }}</td>
+            <td>{{ p.descricao }}</td>
+            <td>
+              <span class="ui-badge" [ngClass]="classeStatus(p.status)">{{ p.status }}</span>
+            </td>
+            <td>{{ p.dataCriacao | date:'dd/MM/yyyy HH:mm' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ui-pager" *ngIf="processosDoCliente.length > porPagina">
+      <span>Página {{ paginaProcessos }} de {{ totalPaginasProcessos }}</span>
+
+      <div class="ui-pager__buttons">
+        <button
+          type="button"
+          class="ui-btn ui-btn--ghost ui-btn--sm"
+          [disabled]="paginaProcessos <= 1"
+          (click)="mudarPaginaProcessos(-1)"
+        >
+          Anterior
+        </button>
+        <button
+          type="button"
+          class="ui-btn ui-btn--ghost ui-btn--sm"
+          [disabled]="paginaProcessos >= totalPaginasProcessos"
+          (click)="mudarPaginaProcessos(1)"
+        >
+          Próxima
+        </button>
+      </div>
+    </div>
+  </section>
+
+</div>

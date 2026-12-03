@@ -1,0 +1,242 @@
+/* Login e cadastro de administrador (a tela de recuperar senha usa o mesmo visual) */
+
+.login-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
+  background: var(--navy);
+}
+
+.login-card {
+  width: min(27rem, 100%);
+  box-sizing: border-box;
+  padding: 2.25rem 2rem 2rem;
+  border-top: 4px solid var(--gold);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 30px 70px rgba(5, 10, 25, 0.45);
+}
+
+/* Marca centralizada */
+.login-card__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1.75rem;
+  text-align: center;
+}
+
+.login-card__icon {
+  width: 84px;
+  height: 84px;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.login-card__icon-text {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.login-card__icon img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.login-card__title {
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.login-card__subtitle {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+}
+
+/* Formulário */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.login-form__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.login-form__label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.login-form__input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid #c6cedd;
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--text);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.login-form__input::placeholder {
+  color: #8591a8;
+}
+
+.login-form__input:hover {
+  border-color: #9aa6bf;
+}
+
+.login-form__input:focus {
+  outline: 0;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(201, 162, 77, 0.35);
+}
+
+/* Campo de senha com botão do olho dentro */
+.login-form__password-wrapper {
+  position: relative;
+}
+
+.login-form__input--password {
+  padding-right: 3.1rem;
+}
+
+.login-form__eye-button {
+  position: absolute;
+  top: 50%;
+  right: 0.45rem;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.login-form__eye-button:hover {
+  background: var(--paper);
+}
+
+.login-form__eye-image {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+/* Mensagens */
+.login-form__error,
+.login-form__success {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+}
+
+.login-form__error {
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+
+.login-form__success {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+/* Botões: todos com a mesma largura e altura */
+.login-form__button,
+.login-form__visitor-button,
+.login-form__create-button {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--navy);
+  border-radius: 10px;
+  background: var(--navy);
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.login-form__button:hover {
+  background: var(--navy-deep);
+}
+
+.login-form__visitor-button {
+  border-color: #c6cedd;
+  background: #ffffff;
+  color: var(--navy);
+}
+
+.login-form__visitor-button:hover {
+  border-color: var(--navy);
+  background: var(--paper);
+}
+
+.login-form__create-button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--navy);
+}
+
+.login-form__create-button:hover {
+  background: var(--paper);
+}
+
+/* Linha "ou" entre os botões */
+.login-form__divider {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.login-form__divider::before,
+.login-form__divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.login-form__forgot-link {
+  align-self: center;
+  color: var(--gold-deep);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.login-form__forgot-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+  .login-card {
+    padding: 1.75rem 1.25rem 1.5rem;
+  }
+}

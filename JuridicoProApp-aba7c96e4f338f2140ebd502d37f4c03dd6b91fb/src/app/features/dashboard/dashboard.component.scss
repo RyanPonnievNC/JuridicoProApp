@@ -1,0 +1,181 @@
+/* Painel: indicadores, gráfico e últimos processos */
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.dashboard__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.dashboard__title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.dashboard__subtitle {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Indicadores */
+.dashboard__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem;
+}
+
+.dashboard-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 7.5rem;
+  padding: 1.25rem 1.25rem 1.1rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+/* Faixa de cor de cada indicador */
+.dashboard-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: var(--line);
+}
+
+.dashboard-card:nth-child(2)::before {
+  background: var(--ok);
+}
+
+.dashboard-card:nth-child(3)::before {
+  background: var(--bad);
+}
+
+.dashboard-card:nth-child(4)::before {
+  background: #d79a1e;
+}
+
+.dashboard-card__label {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.dashboard-card__value {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* O total é o destaque do painel */
+.dashboard-card:first-child {
+  border-color: var(--navy);
+  background: var(--navy);
+}
+
+.dashboard-card:first-child::before {
+  background: var(--gold);
+}
+
+.dashboard-card:first-child .dashboard-card__label {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.dashboard-card:first-child .dashboard-card__value {
+  color: var(--gold);
+}
+
+/* Gráfico e lista */
+.dashboard__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.dashboard-panel {
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.dashboard-panel__title {
+  margin: 0 0 1.1rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.dashboard-panel__chart {
+  height: 20rem;
+}
+
+.dashboard-panel__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.dashboard-process-card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.3rem 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-sm);
+  background: #fafbfd;
+  font-size: 0.92rem;
+}
+
+.dashboard-process-card p {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-process-card strong {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.dashboard-panel__empty {
+  margin: 0;
+  padding: 1.5rem 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+@media (min-width: 1100px) {
+  .dashboard__content {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .dashboard__title {
+    font-size: 1.65rem;
+  }
+
+  .dashboard-process-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
