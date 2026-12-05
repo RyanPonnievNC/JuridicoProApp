@@ -15,6 +15,15 @@ const COLUNAS = 'id, user_id, numero, cliente, descricao, area, status, data_cri
 
 const app = express();
 
+app.disable('x-powered-by');
+
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  next();
+});
+
 // Rate limiter: 5 tentativas de login por minuto (por IP)
 const loginAttempts = new Map();
 function rateLimitLogin(req, res, next) {
